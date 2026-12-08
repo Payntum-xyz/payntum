@@ -9,8 +9,8 @@ Team payroll on Robinhood Chain where every pay run needs an ML-DSA signature. A
 This repository (https://github.com/Payntum-xyz/payntum) holds the code behind https://payntum.xyz and is published in stages. Each stage adds a part of the code together with its tests.
 
 - **In this repository now.** The contracts (`PayntumFactory`, `PayntumPayroll`, `PayntumMerkle`) with their Foundry tests, including the cross-implementation check that signatures made in Node by `@noble/post-quantum` verify in the Solidity ML-DSA verifier. The TypeScript code that builds exactly what the contracts check: the Merkle tree of a pay run, the signed digests, CSV parsing, run files and claim links, and ML-DSA-65 key generation, signing and sealing. The script that compares a deployment with this source (`verify-deployment`), the contract artifact builder and the ML-DSA fixture scripts.
-- **What the live site runs that is not in this repository yet.** The website itself: the pages for employers, recipients (claim), run verification without a wallet, public payroll pages, how it works, evidence, the token page and the roadmap; the wallet dialog; the browser storage for sealed keys; the API routes (RPC relay with rate limits, chain facts, payroll reads, health and proof); the local-only contract deploy page; and the browser test of the whole flow. They are added here in later stages.
-- **Not deployed yet.** As of 8 December 2026 the contracts are not on Robinhood Chain mainnet, and no transaction has been sent to mainnet from this code.
+- **What the live site runs that is not in this repository yet.** The website itself: the pages for employers, recipients (claim), run verification without a wallet, public payroll pages, how it works, evidence, the token page and the roadmap; the wallet dialog; the browser storage for sealed keys; the API routes (RPC relay with rate limits, chain facts, payroll reads, health and proof); and the browser test of the whole flow. They are added here in later stages.
+- **Deployed on Robinhood Chain mainnet.** On 8 December 2026 MLDSAKeyFactory and PayntumFactory were deployed (addresses under Contracts); their runtime code matches this build (`npm run verify-deployment`) and their source is verified on Blockscout and Sourcify. As of that day no payroll had been created yet.
 - **What the wallet key can do.** A wallet key alone cannot pay anyone; it can only start a 30-day public withdrawal back to the employer that the ML-DSA key can cancel. If both keys are taken, the payroll is taken. The transaction sender is still a normal secp256k1 account and the chain uses classic signatures; PAYNTUM adds a post-quantum signature to the action that moves salary money, nothing more.
 - **Planned, not built.** Per-second streaming and cliffs, CSV export for accounting, several tokens in one run (Stage 2 of the product roadmap); a second approver key, recurring run templates and on-chain claim notifications (Stage 3 of the product roadmap).
 - **What nothing here claims.** No claim that funds cannot be lost, no promised value for $PAYNTUM, and no endorsement by NIST or anyone else: NIST is named only as the publisher of the FIPS 204 standard.
@@ -22,7 +22,7 @@ This repository (https://github.com/Payntum-xyz/payntum) holds the code behind h
 | `contracts/` | `src/PayntumFactory.sol`, `src/PayntumPayroll.sol`, `src/PayntumMerkle.sol`, Foundry tests in `test/` (with ML-DSA and parity fixtures in `test/fixtures/`), `setup.sh` for the pinned dependencies. |
 | `src/lib/payroll/` | Merkle tree, signed digests, CSV parsing, run files and claim links, contract reason codes, with tests that compare them to values computed by the contract. |
 | `src/lib/pq/keys.ts` | ML-DSA-65 keys: generation, signing, verification, AES-256-GCM sealing under a passphrase, backup files. |
-| `src/config/` | `brand.ts` (name, ticker, token address, links) and `contracts.ts` (deployed addresses, empty until the deploy). |
+| `src/config/` | `brand.ts` (name, ticker, token address, links) and `contracts.ts` (deployed addresses). |
 | `src/lib/contracts/artifacts.json` | Compiled contracts (ABI, bytecode, immutable ranges) generated from the Foundry build. |
 | `scripts/` | `verify-deployment`, the contract artifact builder, ML-DSA test fixtures and the signing helper the Foundry tests call. |
 
@@ -69,8 +69,8 @@ The site code lands in a later stage. Until then, the site runs at https://paynt
 
 | Contract | Address | Explorer |
 |---|---|---|
-| MLDSAKeyFactory (skalenetwork/mldsa-solidity, unchanged) | not deployed yet | — |
-| PayntumFactory | not deployed yet | — |
+| MLDSAKeyFactory (skalenetwork/mldsa-solidity, unchanged) | `0xa29ced91d8a3c34de96680f76a31dcc5e55d9447` | [Blockscout](https://robinhoodchain.blockscout.com/address/0xa29ced91d8a3c34de96680f76a31dcc5e55d9447?tab=contract) (source verified) |
+| PayntumFactory | `0xaf3e479ef68c7ff22768d93ba3ff0adbd79a8ae0` (block 133194699) | [Blockscout](https://robinhoodchain.blockscout.com/address/0xaf3e479ef68c7ff22768d93ba3ff0adbd79a8ae0?tab=contract) (source verified) |
 | PayntumPayroll (one per employer, created by the factory) | — | — |
 
 `PayntumFactory(mldsa, USDG)` creates one `PayntumPayroll` per employer, token (ETH or USDG only) and registered ML-DSA key. A payroll holds the employer's funds and records runs. `approveRun(root, total, validUntil, signature)` is accepted only from the employer wallet and only with a valid ML-DSA-65 signature over a tagged digest that binds the chain id, the payroll address, the payroll's nonce, the run id, the root, the total and an expiry; the total is then locked. `claim(runId, amount, proof)` pays the row to the recipient who sends it, once. Cancelling a run and withdrawing unlocked funds (to the employer address only) need ML-DSA signatures. `startEmergencyWithdraw()` by the employer wallet starts a public 30-day countdown that any valid ML-DSA signature cancels; after it, anyone can send the unlocked balance (never money locked to runs) to the employer address. Key changes are signed by the current key and wait 48 hours; the employer wallet can veto. There is no owner, no admin, no fee and no upgrade path.
@@ -110,7 +110,7 @@ $PAYNTUM is the PAYNTUM token on Robinhood Chain. Contract address: announced on
 
 ## Deploy your own
 
-1. Contracts: `MLDSAKeyFactory` from the pinned dependency (no constructor arguments), then `PayntumFactory(MLDSAKeyFactory address, USDG address)`. The local-only deploy page the team uses comes with the site code in a later stage.
+1. Contracts: `MLDSAKeyFactory` from the pinned dependency (no constructor arguments), then `PayntumFactory(MLDSAKeyFactory address, USDG address)`. Deploy them from your own wallet with any deployment tool, using the compiled code in `src/lib/contracts/artifacts.json` (or `forge create` in `contracts/`).
 2. Put both addresses, the factory's block and the two transaction hashes into `DEPLOYED` in `src/config/contracts.ts`, then run `npm run verify-deployment`.
 3. Optional environment variable (name and format only): `ROBINHOOD_RPC_URL`, the https URL of a Robinhood Chain RPC used by `verify-deployment`.
 
