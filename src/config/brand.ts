@@ -2,8 +2,8 @@
 // To publish the real token contract address, replace the value of CA below. The header pill, the footer, the token page
 // and every explorer link derive from it. Anything that is not a 0x + 40 hex address is treated as "not launched yet".
 
-/** Contract address of $PAYNTUM on Robinhood Chain. "TBA" until the token exists. */
-const CA: string = "TBA";
+/** Contract address of $PAYNTUM on Robinhood Chain, live since 10 Dec 2026. */
+const CA: string = "0x707ab667598848df44089744c34352f136dfc6cd";
 
 /**
  * True once the domain points at this deployment. While false, the production *.vercel.app host is served as is (kept

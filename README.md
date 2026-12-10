@@ -106,7 +106,7 @@ The site offers to add it when you connect a wallet.
 
 ## Token
 
-$PAYNTUM is the PAYNTUM token on Robinhood Chain. Contract address: announced on https://payntum.xyz at launch. It has no promised value. Token features (Concept, not built): $PAYNTUM would unlock streaming payrolls and several tokens per run; a monthly single-token payroll stays free apart from gas.
+$PAYNTUM is the PAYNTUM token on Robinhood Chain. Contract address: `0x707ab667598848df44089744c34352f136dfc6cd` (shown on https://payntum.xyz/token). It has no promised value. Token features (Concept, not built): $PAYNTUM would unlock streaming payrolls and several tokens per run; a monthly single-token payroll stays free apart from gas.
 
 ## Deploy your own
 
